@@ -1,0 +1,17 @@
+# 单词小情书 · Render Blueprint（一键部署）
+# 在 Render 新建 Blueprint 时选择本文件即可；Railway 直接用 Dockerfile 部署。
+services:
+  - type: web
+    name: wordlove-letter
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: PORT
+        # Render 会自动注入动态端口，无需手动填写
+      - key: DATA_DIR
+        value: /app/data
+      - key: TZ
+        value: Asia/Shanghai
+    # 如需重启后仍保留数据，请在 Render 付费方案挂载持久化磁盘到 /app/data，
+    # 或在 Railway 添加 Volume 挂载到 /app/data（免费方案文件系统为临时，见 README）。

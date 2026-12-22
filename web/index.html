@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFF6F2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="情书">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
+  <title>单词小情书 · 情侣异地背单词</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <main class="phone">
+    <!-- ============ 入口 ============ -->
+    <section id="view-entry" class="view active">
+      <div class="entry-hero">
+        <div class="hero-envelope" aria-hidden="true">
+          <svg viewBox="0 0 180 140" width="160" height="124">
+            <defs>
+              <linearGradient id="envGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#FFD5DF"/><stop offset="1" stop-color="#FFB9CD"/>
+              </linearGradient>
+              <linearGradient id="paperGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#FFFDFC"/><stop offset="1" stop-color="#FFF1F5"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="90" cy="128" rx="64" ry="8" fill="#F3D7E1" opacity=".55"/>
+            <rect x="24" y="42" width="132" height="82" rx="14" fill="url(#envGrad)" stroke="#F49BB4" stroke-width="2"/>
+            <rect x="38" y="24" width="104" height="72" rx="10" fill="url(#paperGrad)" stroke="#F7C4D3" stroke-width="2" transform="rotate(-5 90 60)"/>
+            <path d="M44 52 L90 84 L136 52" fill="none" stroke="#F49BB4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M90 69 C84 60 71 62 71 72 C71 81 90 92 90 92 C90 92 109 81 109 72 C109 62 96 60 90 69 Z" fill="#F46E93"/>
+            <circle cx="48" cy="34" r="4" fill="#CDB9EA"/><circle cx="140" cy="26" r="3" fill="#F9C97E"/>
+          </svg>
+        </div>
+        <h1>单词小情书</h1>
+        <p class="subtitle">隔着距离，也一起背单词</p>
+        <div class="hero-tags">
+          <span>💌 情话例句</span><span>⏱ 一起专注</span><span>🔥 情侣打卡</span><span>💗 互相抽查</span>
+        </div>
+      </div>
+
+      <div class="card entry-card">
+        <div class="segmented" id="entry-mode">
+          <button type="button" class="seg active" data-mode="create">创建小屋</button>
+          <button type="button" class="seg" data-mode="join">加入 TA 的小屋</button>
+        </div>
+
+        <div class="field hidden" id="join-code-row">
+          <label for="input-code">TA 的房间码</label>
+          <input id="input-code" maxlength="6" autocomplete="off" placeholder="输入 6 位房间码" style="text-transform:uppercase;letter-spacing:.22em;font-weight:700">
+        </div>
+
+        <div class="field">
+          <label for="input-nickname">你的昵称</label>
+          <input id="input-nickname" maxlength="16" placeholder="比如：小熊 / 兔子">
+        </div>
+
+        <div class="field">
+          <label>备考级别</label>
+          <div class="choice-row" id="exam-choice">
+            <button type="button" class="choice active" data-exam="cet4"><b>四级</b><small>基础词库 41 词</small></button>
+            <button type="button" class="choice" data-exam="cet6"><b>六级</b><small>进阶词库 40 词</small></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="input-goal">每日目标 <b id="goal-value" class="goal-num">20</b> 个词</label>
+          <input type="range" id="input-goal" min="5" max="40" step="5" value="20">
+          <div class="range-hints"><span>5 个 · 轻松</span><span>20 个 · 推荐</span><span>40 个 · 冲刺</span></div>
+        </div>
+
+        <button id="btn-entry-submit" class="btn-primary">开启我们的单词小屋 💗</button>
+        <p id="entry-error" class="error-text"></p>
+      </div>
+      <p class="entry-foot">两人进入同一个房间码，就能实时看见彼此的进度</p>
+    </section>
+
+    <!-- ============ 主界面 ============ -->
+    <section id="view-main" class="view">
+      <header class="topbar">
+        <div class="brand-mini"><span>💌</span> 单词小情书</div>
+        <button id="btn-room-code" class="code-pill" title="点击复制房间码">
+          房间 <b id="room-code">------</b> <span class="copy-icon">⧉</span>
+        </button>
+      </header>
+
+      <!-- ===== 背词页 ===== -->
+      <div id="tab-study" class="tab-panel active">
+        <div id="partner-strip" class="partner-strip"></div>
+
+        <div class="card goal-card">
+          <div class="row-between">
+            <div>
+              <div class="card-kicker">今日小目标</div>
+              <div class="goal-count"><b id="today-count">0</b> <span>/ <span id="today-goal">20</span> 词</span></div>
+            </div>
+            <span id="today-badge" class="badge">加油中</span>
+          </div>
+          <div class="progress"><div id="today-bar" class="progress-fill" style="width:0%"></div></div>
+          <div id="today-hint" class="tiny-hint">完成目标，即可拆开今天的情话奖励 💌</div>
+        </div>
+
+        <div id="study-focus-mini" class="focus-mini hidden"></div>
+
+        <div class="card study-card" id="study-card">
+          <div class="study-top">
+            <span id="study-exam" class="exam-tag">四级</span>
+            <span id="study-index" class="muted">第 1 / 41 词</span>
+            <button id="btn-speak" class="speak-btn" title="朗读单词">🔊</button>
+          </div>
+          <div class="word-area">
+            <div id="word-text" class="word-text">loading...</div>
+            <div id="word-phonetic" class="word-phonetic"></div>
+          </div>
+          <div id="answer-buttons" class="answer-buttons">
+            <button id="btn-known" class="btn-known"><span>🙂</span> 认识</button>
+            <button id="btn-unknown" class="btn-unknown"><span>🤔</span> 模糊 / 不认识</button>
+          </div>
+          <div id="reveal-panel" class="reveal-panel hidden">
+            <div class="meaning-line"><span id="word-pos" class="pos-tag"></span><b id="word-meaning"></b></div>
+            <div class="example-box">
+              <div class="box-label">普通例句</div>
+              <div id="word-example" class="example-en"></div>
+              <div id="word-example-cn" class="example-cn"></div>
+            </div>
+            <div class="love-box">
+              <div class="love-box-head"><span>💌</span> 情话例句 <button id="btn-speak-love" class="speak-mini" title="朗读情话例句">🔊</button></div>
+              <div id="word-love-example" class="love-en"></div>
+              <div id="word-love-cn" class="love-cn"></div>
+              <div id="word-mnemonic" class="mnemonic"></div>
+            </div>
+            <div class="reveal-actions">
+              <button id="btn-send-note" class="btn-send">💌 发给 TA</button>
+              <button id="btn-next" class="btn-primary btn-next">下一个词 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cheer-cta">
+          <button id="btn-cheer-main" class="btn-cheer">💗 给 TA 打气</button>
+          <div id="cheer-count-mini" class="tiny-hint">已送出 0 次打气</div>
+        </div>
+        <div id="recent-cheers" class="recent-cheers"></div>
+      </div>
+
+      <!-- ===== 专注页 ===== -->
+      <div id="tab-focus" class="tab-panel">
+        <div class="card couple-focus-card">
+          <div class="card-kicker">我们一起专注了多少分钟</div>
+          <div class="couple-focus-num"><b id="couple-focus-min">0</b> <span>分钟</span> 💗</div>
+          <div class="tiny-hint">今日共 <b id="couple-today-focus">0</b> 分钟 · 双人同屏一起专注 <b id="together-focus-min">0</b> 分钟</div>
+          <div id="focus-bars" class="focus-bars"></div>
+        </div>
+
+        <div class="card timer-card">
+          <div class="card-kicker">我的专注计时</div>
+          <div class="preset-row" id="focus-presets">
+            <button type="button" class="preset" data-min="15">15 分</button>
+            <button type="button" class="preset active" data-min="25">25 分</button>
+            <button type="button" class="preset" data-min="45">45 分</button>
+            <button type="button" class="preset" data-min="custom">自定义</button>
+          </div>
+          <div id="custom-min-row" class="custom-min-row hidden">
+            <label for="input-custom-min">自定义时长（分钟）</label>
+            <input id="input-custom-min" type="number" min="1" max="180" value="30">
+          </div>
+          <div class="timer-display">
+            <div id="timer-clock" class="timer-clock">25:00</div>
+            <div id="timer-words" class="timer-words">本阶段已背 0 个单词</div>
+          </div>
+          <div class="timer-actions">
+            <button id="btn-focus-start" class="btn-primary">开始专注 ⏱</button>
+            <button id="btn-focus-finish" class="btn-primary hidden">结束并记录</button>
+            <button id="btn-focus-cancel" class="btn-ghost hidden">取消</button>
+          </div>
+        </div>
+
+        <div class="card together-card">
+          <div class="card-kicker">👥 一起专注</div>
+          <div class="tiny-hint">一方发起，另一方加入，两人同时计时，结束后共同记录一次「一起专注」</div>
+          <div id="together-area" class="together-area"></div>
+        </div>
+
+        <div class="section-title">情侣专注成就 <span class="heart-dot">♥</span></div>
+        <div id="focus-achievements" class="milestones"></div>
+
+        <div class="section-title">专注记录</div>
+        <div id="focus-records" class="focus-records"></div>
+      </div>
+
+      <!-- ===== 复习页 ===== -->
+      <div id="tab-review" class="tab-panel">
+        <div class="card wordbook-card">
+          <div class="row-between">
+            <div>
+              <div class="card-kicker">📕 我的生词本</div>
+              <div class="goal-count"><b id="wordbook-total">0</b> <span>词 · 到期 <b id="wordbook-due">0</b> 词</span></div>
+            </div>
+            <span id="wordbook-badge" class="badge">间隔复习</span>
+          </div>
+          <div class="tiny-hint">点「模糊 / 不认识」的词会自动进入生词本，按 10 分钟、1 天、3 天、7 天间隔复习</div>
+          <button id="btn-review-start" class="btn-primary btn-review">开始复习到期词</button>
+          <div id="review-card" class="review-card hidden"></div>
+        </div>
+
+        <div class="card quiz-card">
+          <div class="card-kicker">📝 每日 5 题复习</div>
+          <div id="daily-quiz-status" class="tiny-hint">完成今天的新词目标后解锁</div>
+          <button id="btn-daily-quiz" class="btn-soft">开始 5 道选择题</button>
+        </div>
+
+        <div class="card quiz-card">
+          <div class="card-kicker">💗 互相出题抽查</div>
+          <div class="tiny-hint">给 TA 出 5 道选择题，TA 答完你们都能看到成绩</div>
+          <button id="btn-challenge" class="btn-cheer">给 TA 出 5 道题</button>
+          <div id="pending-challenge" class="pending-challenge hidden"></div>
+        </div>
+
+        <div class="section-title">抽查记录</div>
+        <div id="quiz-log" class="cheer-log"></div>
+      </div>
+
+      <!-- ===== 我们页 ===== -->
+      <div id="tab-us" class="tab-panel">
+        <div class="section-title">我们的小屋 <span class="heart-dot">♥</span></div>
+        <div id="member-cards" class="member-cards"></div>
+
+        <div class="card setting-card">
+          <div class="row-between">
+            <div>
+              <div class="card-kicker">我的每日目标</div>
+              <div class="tiny-hint">调整后下次打卡按新目标计算</div>
+            </div>
+            <div class="stepper">
+              <button id="btn-goal-minus" type="button">−</button>
+              <span id="setting-goal">20</span>
+              <button id="btn-goal-plus" type="button">＋</button>
+            </div>
+          </div>
+          <button id="btn-save-goal" class="btn-soft">保存目标</button>
+        </div>
+
+        <div class="card room-card">
+          <div class="card-kicker">情侣房间码</div>
+          <div class="room-code-big" id="room-code-big">------</div>
+          <div class="tiny-hint">发给 TA，输入同一个房间码就能进入这里</div>
+          <div class="room-actions">
+            <button id="btn-copy-big" class="btn-soft">复制房间码</button>
+            <button id="btn-leave" class="btn-ghost">退出房间</button>
+          </div>
+        </div>
+
+        <div class="section-title">打气记录</div>
+        <div id="cheer-log" class="cheer-log"></div>
+      </div>
+
+      <!-- ===== 情书页 ===== -->
+      <div id="tab-letters" class="tab-panel">
+        <div class="section-title">打卡里程碑 <span class="heart-dot">♥</span></div>
+        <div id="milestones" class="milestones"></div>
+        <div class="section-title">TA 发来的单词情话</div>
+        <div id="received-notes" class="received-notes"></div>
+        <div class="section-title">我的情书收藏</div>
+        <div id="reward-list" class="reward-list"></div>
+      </div>
+
+      <nav class="bottom-nav">
+        <button class="nav-item active" data-tab="study"><i>📖</i><span>背词</span></button>
+        <button class="nav-item" data-tab="focus"><i>⏱</i><span>专注</span></button>
+        <button class="nav-item" data-tab="review"><i>📝</i><span>复习</span></button>
+        <button class="nav-item" data-tab="us"><i>🏠</i><span>我们</span></button>
+        <button class="nav-item" data-tab="letters"><i>💌</i><span>情书</span></button>
+      </nav>
+    </section>
+  </main>
+
+  <!-- 奖励弹窗 -->
+  <div id="modal-layer" class="modal-layer hidden">
+    <div class="modal-backdrop"></div>
+    <div class="letter-modal" id="letter-modal">
+      <div class="letter-stamp" id="modal-icon">💌</div>
+      <div class="letter-kicker" id="modal-kicker">今日情话奖励</div>
+      <h2 id="modal-title">给最用功的你</h2>
+      <p id="modal-body"></p>
+      <div class="letter-sign">—— 一直惦记你的 TA</div>
+      <button id="btn-modal-close" class="btn-primary">收下这份心意 💗</button>
+    </div>
+  </div>
+
+  <!-- TA 发来的情话例句弹窗 -->
+  <div id="note-modal-layer" class="modal-layer hidden">
+    <div class="modal-backdrop"></div>
+    <div class="letter-modal note-modal">
+      <div class="letter-kicker" id="note-modal-from">💌 TA 发来一句情话例句</div>
+      <div class="note-word" id="note-modal-word"></div>
+      <div class="note-meaning" id="note-modal-meaning"></div>
+      <div class="love-box" style="text-align:left;margin-top:14px">
+        <div class="love-box-head"><span>💌</span> 情话例句 <button id="btn-speak-note" class="speak-mini">🔊</button></div>
+        <div id="note-modal-en" class="love-en"></div>
+        <div id="note-modal-cn" class="love-cn"></div>
+        <div id="note-modal-mnemonic" class="mnemonic"></div>
+      </div>
+      <button id="btn-note-close" class="btn-primary" style="margin-top:16px">收下这份小情书 💗</button>
+    </div>
+  </div>
+
+  <!-- 选择题弹窗 -->
+  <div id="quiz-modal-layer" class="modal-layer hidden">
+    <div class="modal-backdrop"></div>
+    <div class="letter-modal quiz-modal">
+      <div class="letter-kicker" id="quiz-modal-kicker">📝 5 道选择题复习</div>
+      <div id="quiz-modal-content"></div>
+      <button id="btn-quiz-close" class="btn-ghost" style="margin-top:12px;width:100%">关闭</button>
+    </div>
+  </div>
+
+  <div id="toast-layer" class="toast-layer"></div>
+  <script src="app.js"></script>
+</body>
+</html>
